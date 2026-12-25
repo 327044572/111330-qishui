@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>汽水音乐下载器</title>
+  <link rel="stylesheet" href="../kit/ui/kit.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="kit-header">
+    <h1 data-kit-text="title">汽水音乐下载器</h1>
+    <span class="kit-muted" data-kit-text="version"></span>
+    <span class="kit-grow"></span>
+    <button class="kit-btn sm ghost" data-kit="open-dir">打开下载目录</button>
+  </header>
+
+  <nav class="app-tabs">
+    <div class="kit-tabs">
+      <button class="kit-tab active" data-view="parse">解析下载</button>
+      <button class="kit-tab" data-view="search">搜索</button>
+      <button class="kit-tab" data-view="jobs">任务</button>
+      <button class="kit-tab" data-view="history">历史</button>
+      <button class="kit-tab" data-view="settings">设置</button>
+    </div>
+  </nav>
+
+  <main class="kit-main app-main">
+    <section class="kit-view active" id="view-parse">
+      <div class="paste-card">
+        <textarea id="input" spellcheck="false" placeholder="把汽水音乐的分享文案粘到这里，例如：&#10;8.76 复制打开抖音，看看【某首歌】 https://qishui.douyin.com/s/xxxxx/&#10;&#10;支持单曲、歌单和专辑，可以一次粘多条，也可以直接粘歌曲 ID"></textarea>
+        <div class="paste-actions">
+          <button id="parseBtn" class="kit-btn primary">解析链接</button>
+          <button id="pasteBtn" class="kit-btn ghost">读取剪贴板</button>
+          <button id="clearBtn" class="kit-btn ghost">清空</button>
+          <span class="kit-muted paste-hint">直连汽水音乐接口：不需要登录、不需要客户端；自动选择最高可用音质（最高无损）</span>
+        </div>
+      </div>
+
+      <div id="errors" class="kit-hidden"></div>
+      <div id="result"></div>
+    </section>
+
+    <section class="kit-view" id="view-search">
+      <div class="paste-card search-card">
+        <div class="search-row">
+          <input id="searchInput" class="kit-input search-input" spellcheck="false" placeholder="搜歌名、歌手或歌单，例如：晴天 周杰伦">
+          <button id="searchBtn" class="kit-btn primary">搜索</button>
+        </div>
+        <div class="kit-muted search-hint" id="searchHint">
+          搜的是汽水音乐接口里的真实结果（歌曲、歌单、歌手），点一条就能打开成可下载列表。
+        </div>
+      </div>
+      <div id="searchResult"></div>
+    </section>
+
+    <section class="kit-view" id="view-jobs">
+      <div id="jobs"></div>
+    </section>
+
+    <section class="kit-view" id="view-history">
+      <div id="history"></div>
+    </section>
+
+    <section class="kit-view" id="view-settings">
+      <div class="settings-card">
+        <h3>下载设置</h3>
+        <label class="setting-row">
+          <span class="setting-label"><strong>音质</strong><em>自动 = 能拿到哪档就下哪档（优先无损）；指定档位拿不到时会往下降一档</em></span>
+          <select class="kit-input setting-select" data-setting="quality">
+            <option value="auto">自动（最高可用）</option>
+            <option value="lossless">无损（FLAC）</option>
+            <option value="highest">高（AAC 256k 左右）</option>
+            <option value="higher">较高（AAC 128k 左右）</option>
+            <option value="medium">标准（AAC 64k 左右）</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <input type="checkbox" data-setting="saveLyrics">
+          <span><strong>保存歌词</strong><em>同时保存同名歌词文件，格式见下一行</em></span>
+        </label>
+        <label class="setting-row">
+          <span class="setting-label"><strong>歌词格式</strong><em>LRC 带时间轴，播放器能跟着滚；TXT 是纯文本歌词，记事本直接能看；两种都存会同时生成 .lrc 和 .txt</em></span>
+          <select class="kit-input setting-select" data-setting="lyricFormat">
+            <option value="lrc">LRC（带时间轴）</option>
+            <option value="txt">TXT（纯文本）</option>
+            <option value="both">两种都保存</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <input type="checkbox" data-setting="saveCover">
+          <span><strong>保存封面</strong><em>同时保存同名 .jpg 封面图片</em></span>
+        </label>
+        <label class="setting-row">
+          <input type="checkbox" data-setting="convertToMp3">
+          <span><strong>转成 mp3</strong><em>用组件市场的 ffmpeg 转成 320k mp3；没装组件会提示一键安装。不转就保存为 .flac / .m4a</em></span>
+        </label>
+        <label class="setting-row">
+          <input type="checkbox" data-setting="folderByPlaylist">
+          <span><strong>歌单单独建文件夹</strong><em>从歌单解析的歌曲按歌单名放进子文件夹</em></span>
+        </label>
+        <label class="setting-row">
+          <input type="checkbox" data-setting="skipDownloaded">
+          <span><strong>跳过已下载</strong><em>下载目录里已有同名音频时不再重复下载</em></span>
+        </label>
+        <label class="setting-row">
+          <input type="checkbox" data-setting="skipPreview">
+          <span><strong>跳过试听片段</strong><em>会员曲只给 30~60 秒试听，勾上就整首跳过不落盘（不勾会照常保存并标注「试听片段」）</em></span>
+        </label>
+      </div>
+
+      <div class="settings-card">
+        <h3>保存位置</h3>
+        <div class="dir-row">
+          <span class="kit-ellipsis kit-muted" data-kit-text="download-dir"></span>
+          <button class="kit-btn sm ghost" data-pick-dir="downloadDir">更改…</button>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3>客户端登录状态（下载不需要）</h3>
+        <div id="account"></div>
+      </div>
+
+      <div class="settings-card">
+        <h3>组件</h3>
+        <div id="tools"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kit-footer app-footer">
+    <span id="me" class="kit-muted">正在读取登录状态…</span>
+    <span class="kit-grow"></span>
+    <span class="kit-muted">音频来自汽水音乐接口，请支持正版</span>
+  </footer>
+
+  <script src="../kit/ui/kit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

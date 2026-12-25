@@ -1,0 +1,16 @@
+{
+  "id": "com.111330.qishui",
+  "name": "汽水音乐下载器",
+  "version": "1.2.6",
+  "description": "纯协议直连汽水音乐接口：粘贴分享链接或搜索歌曲 / 歌单 / 歌手，批量下载音频（最高无损 FLAC，本地解密）、LRC / TXT 歌词与封面，可选 ffmpeg 转 mp3。不需要客户端、不需要登录。",
+  "author": "111330.com",
+  "homepage": "https://111330.com",
+  "icon": "icon.png",
+  "standalone": true,
+  "main": "main.js",
+  "minAppVersion": "2.13.0",
+  "permissions": [
+    "membership:read",
+    "events:subscribe"
+  ]
+}
